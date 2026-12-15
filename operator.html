@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FLASHODITWO · Operator</title>
+<style>
+:root{--bg:#09090b;--panel:#111114;--line:#23232a;--gold:#e8c45e;--tx:#f4f4f5;--mut:#7c7c86;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(90% 60% at 50% 25%,#17171c,var(--bg));color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:6px 0 2px}
+.lbl{font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.mut{color:var(--mut);font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 0 20px}
+.pill{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:999px;padding:8px 14px;font-size:14px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px;gap:4px;margin:0 0 16px}
+.seg button{flex:1;border:0;border-radius:999px;padding:11px 8px;font-size:15px;font-weight:600;background:transparent;color:var(--mut)}
+.seg button.on{background:#fff;color:#111}
+.btn{background:var(--gold);color:#1a1405;border:0;border-radius:16px;padding:15px 16px;font-weight:700;font-size:16px;width:100%;margin:6px 0}
+.btn.g{background:var(--panel);color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.3}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font-size:16px;margin:6px 0}
+input:focus{outline:1px solid var(--gold)}
+.row{display:flex;gap:8px}.row .btn{margin:6px 0}
+.cap{text-align:center;margin:12px 0}
+.scene{perspective:1100px;margin:34px auto 18px;max-width:520px;touch-action:pan-y;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.tilt{position:relative;transition:transform .15s;transform-style:preserve-3d}
+.flip{position:relative;aspect-ratio:1699/926;transform-style:preserve-3d;will-change:transform;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.tile{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}.tile b{display:block;font-size:22px}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.face img{width:100%;height:100%;display:block;filter:drop-shadow(0 18px 28px #000c)}
+.shine{position:absolute;inset:0;border-radius:6%;pointer-events:none;background:radial-gradient(circle at var(--sx,50%) var(--sy,0%),#fff5,#fff0 45%);mix-blend-mode:screen}
+.qr{position:absolute;left:78.9%;top:8.6%;width:12.1%;aspect-ratio:1;background:#fff;padding:.6%}
+.qr svg{width:100%;height:100%;display:block}
+.st{position:absolute;width:9.8%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ffd88a,#d9892b 60%,#8a4a10);border:3px solid #7a1420;color:#7a1420;font-weight:900;font-size:clamp(14px,5vw,26px);box-shadow:0 2px 6px #0008;transform:translate(-50%,-50%) rotate(var(--r))}
+.st.new{animation:thunk .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes thunk{0%{transform:translate(-50%,-50%) scale(3.2) rotate(-40deg);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(var(--r))}}
+.res{margin:10px 0;padding:12px 14px;border-radius:14px;font-weight:600}
+.res.ok{background:#0f2a1a;color:#7ee2a0}.res.no{background:#2e1216;color:#ff9aa5}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font:10px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:400}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+.bar{display:inline-block;width:56px;height:5px;background:#26262d;border-radius:9px;vertical-align:middle;margin-right:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+#rd{border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}
+#bn{background:#2a2108;color:var(--gold);font-size:12px;padding:8px 12px;border-radius:10px;display:none;margin-bottom:12px}
+a{color:var(--gold);cursor:pointer}
+body.ctr .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding-top:18px;padding-bottom:18px}
+body.ctr .scene{margin:0 auto 18px}
+</style></head><body>
+<div class="wrap"><div id="bn"></div><div id="tabs"></div><main id="m"></main></div>
+<script>
+const CFG={url:'https://iewufqjbertwzftekzwx.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlld3VmcWpiZXJ0d3pmdGVrend4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0MTM5OTcsImV4cCI6MjEwODk4OTk5N30.RYbM5pm1D-NY93sezEneN_dpQmSkLh3KCfmuE0Dx9iA',mode:'demo'}; // isi url & key Supabase di sini (lihat setup.sql)
+const POS=[[260,420],[480,425],[709,425],[928,425],[256,617],[481,617],[709,617],[927,617]];
+const $=s=>document.querySelector(s);
+const dt=e=>String((e&&(e.message||e.details||e.code))||e).slice(0,140);
+const nc=s=>String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,''),fmt=c=>c.length>8?c.replace(/(.{4})(?=.)/g,'$1-'):c;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LS={getItem(){return null},setItem(){},removeItem(){}},SS=LS;
+try{LS=localStorage;SS=sessionStorage}catch(e){}
+let db,tm=null,scn=null;
+
+function demoDB(){
+  const K='fw_demo_v3',OP='482915',PIN={6113:1,1259:2,1960:3,7648:4,7650:5,2904:6,7032:7,3447:8},ok=p=>!!PIN[p]||p===OP;
+  const gen=()=>Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[v%31]).join('');
+  const ld=()=>{let d=null;try{d=JSON.parse(LS.getItem(K))}catch(e){}if(!d||!d.c||!Object.keys(d.c).length){d={c:{}};['2MX97','4RM5F','5K469','5VPEZ','63PN4','6PVE3','7DKMB','9SNQY','AFX7G','CCRTE','CMSSB','CW4T2','EBEKC','FDEP2','G8G3R','HDTH2','HNQW4','M4HQE','NZ48G','PW7GT','QQDEZ','T7WRT','UPTE7','V9TMQ','WJN56','WR9ZT','X6MYR','YHTTA','ZBSZY','ZC58U'].forEach(c=>{d.c[c]={n:null,k:null,s:{}}});sv(d)}return d};
+  const sv=s=>{try{LS.setItem(K,JSON.stringify(s))}catch(e){}};
+  return{
+    async claim(c,n,k){const s=ld(),x=s.c[c];if(!x)return{e:'Kode tidak ditemukan'};if(x.n)return{e:'Kartu sudah diaktifkan'};x.n=n;x.k=k;sv(s);return{ok:1}},
+    async cards(p){if(!ok(p))return null;return Object.entries(ld().c).map(([c,x])=>({code:c,name:x.n,kelas:x.k,n:Object.keys(x.s).length}))},
+    async card(c){const x=ld().c[c];return x?{name:x.n,kelas:x.k,stamps:x.s,redeemed:x.r||0}:null},
+    async slot(p){return PIN[p]||null},
+    async opLogin(p){return p===OP},
+    async stamp(c,p){const s=ld(),x=s.c[c],sl=PIN[p];if(!sl)return{e:'PIN salah'};if(!x)return{e:'Kartu tidak ditemukan'};if(x.s[sl])return{e:'Sudah distempel di pos ini',name:x.n};x.s[sl]=Date.now();sv(s);return{ok:1,name:x.n,n:Object.keys(x.s).length,slot:sl}},
+    async undo(c,p){const s=ld(),x=s.c[c],sl=PIN[p];if(x&&sl){delete x.s[sl];if(Object.keys(x.s).length<8)delete x.r;sv(s)}return{ok:1}},
+    async redeem(c,p){const s=ld(),x=s.c[c];if(!PIN[p])return{e:'PIN salah'};if(!x)return{e:'Kartu tidak ditemukan'};const n=Object.keys(x.s).length;if(n<8)return{e:'Stempel belum lengkap ('+n+'/8)'};if(x.r)return{e:'Hadiah sudah diambil'};x.r=Date.now();sv(s);return{ok:1,name:x.n}},
+    async stats(p){if(!ok(p))return null;const cs=Object.values(ld().c),pos=[1,2,3,4,5,6,7,8].map(i=>cs.filter(x=>x.s[i]).length);return{peserta:cs.filter(x=>x.n).length,stempel:pos.reduce((a,b)=>a+b,0),selesai:cs.filter(x=>Object.keys(x.s).length>=8).length,redeem:cs.filter(x=>x.r).length,pos}},
+    async board(p){if(!ok(p))return null;return Object.entries(ld().c).map(([c,x])=>({code:c,name:x.n,kelas:x.k,n:Object.keys(x.s).length,last:Math.max(0,...Object.values(x.s)),redeemed:x.r||0})).filter(x=>x.n>0)},
+    pins:{...PIN},
+    op:{
+      list(p){if(p!==OP)return null;return Object.entries(ld().c).map(([c,x])=>({code:c,name:x.n,kelas:x.k,stamps:{...x.s},n:Object.keys(x.s).length,redeemed:x.r||0}))},
+      save(p,c,n,k){if(p!==OP)return{e:'Bukan operator'};const d=ld();if(!d.c[c])return{e:'Kartu tidak ditemukan'};d.c[c].n=n||null;d.c[c].k=n?(k||''):null;sv(d);return{ok:1}},
+      stamp(p,c,sl,on){if(p!==OP)return{e:'Bukan operator'};const d=ld();if(!d.c[c])return{e:'Kartu tidak ditemukan'};if(on)d.c[c].s[sl]=Date.now();else{delete d.c[c].s[sl];if(Object.keys(d.c[c].s).length<8)delete d.c[c].r}sv(d);return{ok:1}},
+      redeem(p,c,on){if(p!==OP)return{e:'Bukan operator'};const d=ld(),x=d.c[c];if(!x)return{e:'Kartu tidak ditemukan'};if(on){if(Object.keys(x.s).length<8)return{e:'Stempel belum lengkap'};x.r=Date.now()}else delete x.r;sv(d);return{ok:1}},
+      reset(p,c){if(p!==OP)return{e:'Bukan operator'};const d=ld();if(!d.c[c])return{e:'Kartu tidak ditemukan'};d.c[c]={n:null,k:null,s:{}};sv(d);return{ok:1}},
+      del(p,c){if(p!==OP)return{e:'Bukan operator'};const d=ld();delete d.c[c];sv(d);return{ok:1}},
+      add(p,code,count){if(p!==OP)return{e:'Bukan operator'};const d=ld(),made=[];if(code){code=nc(code);if(!code)return{e:'Kode tidak valid'};if(d.c[code])return{e:'Kode sudah ada'};d.c[code]={n:null,k:null,s:{}};made.push(code)}else{let g=0;while(made.length<count&&g++<5000){const x=gen();if(!d.c[x]){d.c[x]={n:null,k:null,s:{}};made.push(x)}}}sv(d);return{ok:1,made}},
+      wipe(p){if(p!==OP)return{e:'Bukan operator'};const d=ld();Object.values(d.c).forEach(x=>{x.s={};delete x.r});sv(d);return{ok:1}}
+    }
+  };
+}
+function sbDB(){
+  const sb=supabase.createClient(CFG.url,CFG.key);
+  const r=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;return data};
+  return{
+    claim:(c,n,k)=>r('claim_card',{p_code:c,p_name:n,p_kelas:k}),cards:p=>r('list_cards',{p_pin:p}),
+    async card(c){const d=await r('get_card',{p_code:c});if(!d)return null;const s={};(d.stamps||[]).forEach(x=>s[x.slot]=Date.parse(x.at));return{name:d.name,kelas:d.kelas,stamps:s,redeemed:Date.parse(d.redeemed)||0}},
+    slot:p=>r('station_slot',{p_pin:p}),
+    stamp:(c,p)=>r('do_stamp',{p_code:c,p_pin:p}),
+    undo:(c,p)=>r('undo_stamp',{p_code:c,p_pin:p}),
+    redeem:(c,p)=>r('do_redeem',{p_code:c,p_pin:p}),stats:p=>r('get_stats',{p_pin:p}),
+    async board(p){const d=await r('get_board',{p_pin:p});return d&&d.map(x=>({...x,last:Date.parse(x.last)||0,redeemed:Date.parse(x.redeemed)||0}))},
+    opLogin:p=>r('op_login',{p_pin:p}),
+    op:{
+      async list(p){const d=await r('op_list',{p_pin:p});return d&&d.map(x=>{const s={};Object.entries(x.stamps||{}).forEach(([k,v])=>s[k]=Date.parse(v)||1);return{...x,stamps:s,redeemed:Date.parse(x.redeemed)||0}})},
+      save:(p,c,n,k)=>r('op_save',{p_pin:p,p_code:c,p_name:n,p_kelas:k}),
+      stamp:(p,c,sl,on)=>r('op_stamp',{p_pin:p,p_code:c,p_slot:sl,p_on:on}),
+      redeem:(p,c,on)=>r('op_redeem',{p_pin:p,p_code:c,p_on:on}),
+      reset:(p,c)=>r('op_reset',{p_pin:p,p_code:c}),
+      del:(p,c)=>r('op_del',{p_pin:p,p_code:c}),
+      add:(p,code,count)=>r('op_add',{p_pin:p,p_code:code||'',p_count:count}),
+      wipe:p=>r('op_wipe',{p_pin:p})
+    }
+  };
+}
+async function stopAll(){document.body.classList.remove('ctr');clearInterval(tm);if(scn){try{await scn.stop()}catch(e){}scn=null}}
+function tabs(cur){
+  const t=$('#tabs');t.innerHTML='';return
+  t.innerHTML='<div class="seg"><button class="'+(cur==='p'?'on':'')+'" data-v="p">Peserta</button><button class="'+(cur==='n'?'on':'')+'" data-v="n">Panitia</button><button class="'+(cur==='o'?'on':'')+'" data-v="o">Operator</button></div>';
+  t.onclick=e=>{const v=e.target.dataset.v;if(v)(v==='p'?pesertaView:v==='o'?operatorView:panitiaView)()};
+}
+
+/* ===== WEB OPERATOR ===== */
+let opPin=SS.getItem('fw_op'),opSel=null;
+const opOut=()=>{opPin=null;opSel=null;SS.removeItem('fw_op');operatorView()};
+async function operatorView(){
+  await stopAll();tabs('o');const m=$('#m');
+  if(!opPin){
+    m.innerHTML='<div class="head"><div><h1>Operator</h1><div class="lbl">Kontrol penuh · semua data</div></div></div><input id="op" type="password" inputmode="numeric" placeholder="PIN operator" autocomplete="off"><button class="btn" id="ol">Masuk</button><p id="err" class="mut"></p>';
+    $('#ol').onclick=async()=>{const p=$('#op').value.trim();try{if(await db.opLogin(p)){opPin=p;SS.setItem('fw_op',p);operatorView()}else $('#err').textContent='PIN operator salah'}catch(e){$('#err').textContent='Tidak bisa terhubung ke server · '+dt(e)}};
+    return;
+  }
+  m.innerHTML='<div class="head"><div><h1>FLASHODITWO</h1><div class="lbl">Operator · kontrol penuh</div></div><button class="pill" id="oo">⎋ Keluar</button></div><div class="seg"><button id="o1" class="on">Kartu</button><button id="o2">Tambah</button><button id="o3">Statistik</button><button id="o4">PIN</button></div><div id="ov"></div>';
+  $('#oo').onclick=opOut;
+  const sg=k=>[1,2,3,4].forEach(i=>$('#o'+i).className=i==k?'on':'');
+  $('#o1').onclick=()=>{clearInterval(tm);sg(1);opCards()};$('#o2').onclick=()=>{clearInterval(tm);sg(2);opAdd()};$('#o3').onclick=()=>{clearInterval(tm);sg(3);opStats()};$('#o4').onclick=()=>{clearInterval(tm);sg(4);opPins()};
+  opCards();
+}
+async function opList(){try{return await db.op.list(opPin)}catch(e){$('#ov').innerHTML='<div class="res no">Gagal terhubung ke server</div>';return undefined}}
+async function opCards(){
+  const ov=$('#ov');ov.innerHTML='<div class="mut">Memuat…</div>';const l=await opList();if(l===undefined)return;if(!l){opOut();return}
+  if(opSel){const x=l.find(y=>y.code===opSel);if(x)return opEdit(x);opSel=null}
+  ov.innerHTML='<p class="lbl">'+l.length+' kartu · ketuk baris untuk mengelola</p><button class="btn g" id="cs">Unduh CSV</button><table><tr><th>Kode</th><th>Peserta</th><th>Stempel</th></tr>'+l.map(x=>'<tr data-c="'+esc(x.code)+'" style="cursor:pointer"><td><b style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em">'+esc(fmt(x.code))+'</b></td><td>'+(x.name?esc(x.name)+'<br><span class="mut">'+esc(x.kelas||'')+'</span>':'<span class="mut">belum diaktifkan</span>')+'</td><td>'+x.n+'/8'+(x.redeemed?' ✓':'')+'</td></tr>').join('')+'</table>';
+  ov.querySelectorAll('tr[data-c]').forEach(r=>r.onclick=()=>{opSel=r.dataset.c;opCards()});
+  $('#cs').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',csv='kode,nama,kelas,stempel,redeem\n'+l.map(x=>[x.code,x.name,x.kelas,x.n,x.redeemed?'ya':'tidak'].map(q).join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='kartu-flashoditwo.csv';a.click()};
+}
+function opEdit(x){
+  const ov=$('#ov'),c=x.code,flash=(t)=>{const e=$('#ores');if(e)e.innerHTML='<div class="res no">'+esc(t)+'</div>'};
+  const act=async(fn,after)=>{let r;try{r=await fn()}catch(e){r={e:'Gagal terhubung ke server'}}r&&r.ok?(after||opCards)():flash((r&&r.e)||'Gagal')};
+  ov.innerHTML='<div class="cap"><span style="font-size:22px;font-weight:700">'+esc(fmt(c))+'</span></div><input id="en" placeholder="Nama peserta" value="'+esc(x.name||'')+'"><input id="ek" placeholder="Kelas" value="'+esc(x.kelas||'')+'"><div class="row"><button class="btn" id="es">Simpan data</button><button class="btn g" id="eb">← Daftar</button></div><p class="lbl">Stempel per pos (ketuk untuk beri / cabut)</p><div class="row" style="flex-wrap:wrap">'+[1,2,3,4,5,6,7,8].map(i=>'<button class="btn'+(x.stamps[i]?'':' g')+'" data-s="'+i+'" style="min-width:22%">'+(x.stamps[i]?'★ ':'')+'Pos '+i+'</button>').join('')+'</div><div class="row"><button class="btn'+(x.redeemed?'':' g')+'" id="er">'+(x.redeemed?'Batalkan redeem':'Tandai redeem')+'</button><button class="btn g" id="ex">Reset kartu</button></div><button class="btn g" id="ed" style="color:#c0392b">Hapus kartu</button><div id="ores"></div>';
+  $('#eb').onclick=()=>{opSel=null;opCards()};
+  $('#es').onclick=()=>act(()=>db.op.save(opPin,c,$('#en').value.trim(),$('#ek').value.trim()));
+  ov.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>act(()=>db.op.stamp(opPin,c,+b.dataset.s,!x.stamps[b.dataset.s])));
+  $('#er').onclick=()=>act(()=>db.op.redeem(opPin,c,!x.redeemed));
+  $('#ex').onclick=()=>{if(confirm('Reset kartu '+fmt(c)+'? Nama dan semua stempel dihapus.'))act(()=>db.op.reset(opPin,c))};
+  $('#ed').onclick=()=>{if(confirm('Hapus kartu '+fmt(c)+' permanen?'))act(()=>db.op.del(opPin,c),()=>{opSel=null;opCards()})};
+}
+function opAdd(){
+  const ov=$('#ov');
+  ov.innerHTML='<p class="lbl">Buat kode acak</p><input id="an" type="number" min="1" max="500" value="10" placeholder="Jumlah"><button class="btn" id="ag">Buat kode acak</button><p class="lbl">Atau kode sendiri</p><input id="ac" placeholder="Contoh: ABCDE" autocapitalize="characters"><button class="btn g" id="ab">Tambah kode ini</button><div id="ores"></div>';
+  const go=async fn=>{let r;try{r=await fn()}catch(e){r={e:'Gagal terhubung ke server'}}$('#ores').innerHTML=r&&r.ok?'<div class="res ok">✓ '+r.made.length+' kartu dibuat: '+esc(r.made.map(fmt).join(', '))+'</div>':'<div class="res no">'+esc((r&&r.e)||'Gagal')+'</div>'};
+  $('#ag').onclick=()=>go(()=>db.op.add(opPin,null,Math.min(500,Math.max(1,+$('#an').value||1))));
+  $('#ab').onclick=()=>go(()=>db.op.add(opPin,nc($('#ac').value),1));
+}
+async function opStats(){
+  const ov=$('#ov');ov.innerHTML='<div class="mut">Memuat…</div>';
+  const dur=ms=>{const t=Math.round(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;return h?h+' j '+m+' m':m?m+' m '+sc+' d':sc+' d'};
+  const draw=async()=>{
+    const el=$('#ov');if(!el||!$('#o3')||$('#o3').className!=='on')return;
+    const l=await opList();if(l===undefined)return;if(!l){opOut();return}
+    const T=(a,v)=>'<div class="tile"><b>'+v+'</b><span class="lbl">'+a+'</span></div>',pos=[1,2,3,4,5,6,7,8].map(i=>l.filter(x=>x.stamps[i]).length);
+    const rk=l.filter(x=>x.n>0).map(x=>{const t=Object.values(x.stamps);return{...x,first:Math.min(...t),last:Math.max(...t),done:x.n>=8}})
+      .sort((p,q)=>q.n-p.n||p.last-q.last);
+    const medal=i=>i==0?'🥇':i==1?'🥈':i==2?'🥉':i+1;
+    el.innerHTML='<div class="stats">'+T('Kartu',l.length)+T('Aktif',l.filter(x=>x.name).length)+T('Selesai',l.filter(x=>x.n>=8).length)+T('Redeem',l.filter(x=>x.redeemed).length)+'</div><div class="stats">'+pos.map((n,i)=>T('Pos '+(i+1),n)).join('')+'</div>'
+      +'<p class="lbl">Peringkat · stempel terbanyak, lalu yang paling cepat mencapainya · ✓ hadiah diambil</p>'
+      +(rk.length?'<table><tr><th>#</th><th>Peserta</th><th>Stempel</th><th>Waktu</th></tr>'+rk.map((x,i)=>'<tr><td>'+medal(i)+'</td><td>'+(x.name?esc(x.name)+'<br><span class="mut">'+esc(x.kelas||'')+' · '+esc(fmt(x.code))+'</span>':'<b style="font-family:ui-monospace,Menlo,monospace">'+esc(fmt(x.code))+'</b><br><span class="mut">belum diaktifkan</span>')+'</td><td><span class="bar"><i style="width:'+(x.n/8*100)+'%"></i></span>'+x.n+'/8'+(x.redeemed?' ✓':'')+'</td><td>'+(x.done?'<b>Selesai '+new Date(x.last).toLocaleTimeString('id-ID')+'</b><br><span class="mut">durasi '+dur(x.last-x.first)+'</span>':new Date(x.last).toLocaleTimeString('id-ID')+'<br><span class="mut">stempel terakhir</span>')+'</td></tr>').join('')+'</table>':'<p class="mut">Belum ada stempel.</p>')
+      +'<button class="btn g" id="aw" style="color:#c0392b;margin-top:14px">Kosongkan semua stempel &amp; redeem</button>';
+    $('#aw').onclick=async()=>{if(confirm('Hapus SEMUA stempel dan status redeem di semua kartu? Nama peserta tetap.')){try{await db.op.wipe(opPin)}catch(e){}draw()}};
+  };
+  await draw();clearInterval(tm);tm=setInterval(draw,5000);
+}
+function opPins(){
+  $('#ov').innerHTML=db.pins?'<p class="lbl">PIN pos panitia · rahasia</p><table><tr><th>Pos</th><th>PIN</th></tr>'+Object.entries(db.pins).map(([p,s])=>'<tr><td>Pos '+s+'</td><td><b style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em">'+esc(p)+'</b></td></tr>').join('')+'</table><p class="mut">Untuk mengubah PIN, edit objek PIN di demoDB().</p>':'<p class="mut">PIN pos dan PIN operator diatur di Supabase: tabel station_pins dan app_config (key op_pin), atau lewat bagian DATA AWAL di setup.sql.</p>';
+}
+
+/* ===== SETUP DATABASE (SQL tertanam) ===== */
+const SETUP_SQL="-- =====================================================================\n-- FLASHODITWO Loyalty Card — setup database Supabase\n-- Cara pakai: Supabase > SQL Editor > New query > tempel SEMUA isi file ini > Run.\n-- Aman dijalankan ulang (tidak menghapus data kartu yang sudah ada).\n-- =====================================================================\n\n-- ---------- TABEL ----------\ncreate table if not exists public.cards(\n  code      text primary key,\n  name      text,\n  kelas     text,\n  redeemed  timestamptz,\n  created   timestamptz not null default now()\n);\ncreate table if not exists public.stamps(\n  code  text not null references public.cards(code) on delete cascade,\n  slot  int  not null check (slot between 1 and 8),\n  at    timestamptz not null default clock_timestamp(),\n  primary key(code,slot)\n);\ncreate table if not exists public.station_pins(\n  pin   text primary key,\n  slot  int not null check (slot between 1 and 8)\n);\ncreate table if not exists public.app_config(\n  key   text primary key,\n  value text not null\n);\n\n-- Tabel dikunci: browser hanya boleh lewat fungsi di bawah.\nalter table public.stamps alter column at set default clock_timestamp();\n\nalter table public.cards        enable row level security;\nalter table public.stamps       enable row level security;\nalter table public.station_pins enable row level security;\nalter table public.app_config   enable row level security;\nrevoke all on public.cards, public.stamps, public.station_pins, public.app_config from anon, authenticated;\n\n-- ---------- DATA AWAL (ubah PIN di sini kalau perlu) ----------\ninsert into public.app_config(key,value) values ('op_pin','482915')\n  on conflict (key) do nothing;\ninsert into public.station_pins(pin,slot) values\n  ('6113',1),('1259',2),('1960',3),('7648',4),('7650',5),('2904',6),('7032',7),('3447',8)\n  on conflict (pin) do nothing;\ninsert into public.cards(code) select unnest(array[\n  '2MX97','4RM5F','5K469','5VPEZ','63PN4','6PVE3','7DKMB','9SNQY','AFX7G','CCRTE',\n  'CMSSB','CW4T2','EBEKC','FDEP2','G8G3R','HDTH2','HNQW4','M4HQE','NZ48G','PW7GT',\n  'QQDEZ','T7WRT','UPTE7','V9TMQ','WJN56','WR9ZT','X6MYR','YHTTA','ZBSZY','ZC58U'])\n  on conflict (code) do nothing;\n\n-- ---------- HELPER ----------\ncreate or replace function public._is_op(p_pin text) returns boolean\nlanguage sql stable security definer set search_path=public as $$\n  select exists(select 1 from app_config where key='op_pin' and value=p_pin)\n$$;\ncreate or replace function public._is_staff(p_pin text) returns boolean\nlanguage sql stable security definer set search_path=public as $$\n  select public._is_op(p_pin) or exists(select 1 from station_pins where pin=p_pin)\n$$;\ncreate or replace function public._n(p_code text) returns int\nlanguage sql stable security definer set search_path=public as $$\n  select count(*)::int from stamps where code=p_code\n$$;\n\n-- ---------- PESERTA ----------\ncreate or replace function public.get_card(p_code text) returns json\nlanguage sql stable security definer set search_path=public as $$\n  select json_build_object(\n    'name',c.name,'kelas',c.kelas,'redeemed',c.redeemed,\n    'stamps',coalesce((select json_agg(json_build_object('slot',s.slot,'at',s.at)) from stamps s where s.code=c.code),'[]'::json))\n  from cards c where c.code=p_code\n$$;\n\ncreate or replace function public.claim_card(p_code text,p_name text,p_kelas text) returns json\nlanguage plpgsql security definer set search_path=public as $$\ndeclare c cards;\nbegin\n  select * into c from cards where code=p_code for update;\n  if not found then return json_build_object('e','Kode tidak ditemukan'); end if;\n  if c.name is not null then return json_build_object('e','Kartu sudah diaktifkan'); end if;\n  if coalesce(trim(p_name),'')='' then return json_build_object('e','Nama wajib diisi'); end if;\n  update cards set name=left(trim(p_name),40),kelas=left(coalesce(trim(p_kelas),''),30) where code=p_code;\n  return json_build_object('ok',true);\nend $$;\n\n-- ---------- PANITIA ----------\ncreate or replace function public.station_slot(p_pin text) returns int\nlanguage sql stable security definer set search_path=public as $$\n  select slot from station_pins where pin=p_pin\n$$;\n\ncreate or replace function public.do_stamp(p_code text,p_pin text) returns json\nlanguage plpgsql security definer set search_path=public as $$\ndeclare sl int; c cards;\nbegin\n  select slot into sl from station_pins where pin=p_pin;\n  if sl is null then return json_build_object('e','PIN salah'); end if;\n  select * into c from cards where code=p_code;\n  if not found then return json_build_object('e','Kartu tidak ditemukan'); end if;\n  if exists(select 1 from stamps where code=p_code and slot=sl) then\n    return json_build_object('e','Sudah distempel di pos ini','name',c.name);\n  end if;\n  insert into stamps(code,slot) values(p_code,sl);\n  return json_build_object('ok',true,'name',c.name,'n',_n(p_code),'slot',sl);\nend $$;\n\ncreate or replace function public.undo_stamp(p_code text,p_pin text) returns json\nlanguage plpgsql security definer set search_path=public as $$\ndeclare sl int;\nbegin\n  select slot into sl from station_pins where pin=p_pin;\n  if sl is null then return json_build_object('e','PIN salah'); end if;\n  delete from stamps where code=p_code and slot=sl;\n  if _n(p_code)<8 then update cards set redeemed=null where code=p_code; end if;\n  return json_build_object('ok',true);\nend $$;\n\ncreate or replace function public.do_redeem(p_code text,p_pin text) returns json\nlanguage plpgsql security definer set search_path=public as $$\ndeclare c cards; n int;\nbegin\n  if not exists(select 1 from station_pins where pin=p_pin) then return json_build_object('e','PIN salah'); end if;\n  select * into c from cards where code=p_code for update;\n  if not found then return json_build_object('e','Kartu tidak ditemukan'); end if;\n  n:=_n(p_code);\n  if n<8 then return json_build_object('e','Stempel belum lengkap ('||n||'/8)'); end if;\n  if c.redeemed is not null then return json_build_object('e','Hadiah sudah diambil'); end if;\n  update cards set redeemed=now() where code=p_code;\n  return json_build_object('ok',true,'name',c.name);\nend $$;\n\ncreate or replace function public.list_cards(p_pin text) returns json\nlanguage plpgsql stable security definer set search_path=public as $$\nbegin\n  if not _is_staff(p_pin) then return null; end if;\n  return coalesce((select json_agg(json_build_object('code',c.code,'name',c.name,'kelas',c.kelas,'n',_n(c.code)) order by c.code) from cards c),'[]'::json);\nend $$;\n\ncreate or replace function public.get_stats(p_pin text) returns json\nlanguage plpgsql stable security definer set search_path=public as $$\nbegin\n  if not _is_staff(p_pin) then return null; end if;\n  return json_build_object(\n    'peserta',(select count(*) from cards where name is not null),\n    'stempel',(select count(*) from stamps),\n    'selesai',(select count(*) from (select code from stamps group by code having count(*)>=8) t),\n    'redeem', (select count(*) from cards where redeemed is not null),\n    'pos',(select json_agg((select count(*) from stamps s where s.slot=g) order by g) from generate_series(1,8) g));\nend $$;\n\ncreate or replace function public.get_board(p_pin text) returns json\nlanguage plpgsql stable security definer set search_path=public as $$\nbegin\n  if not _is_staff(p_pin) then return null; end if;\n  return coalesce((select json_agg(json_build_object('code',c.code,'name',c.name,'kelas',c.kelas,\n      'n',(select count(*) from stamps s where s.code=c.code),\n      'last',(select max(at) from stamps s where s.code=c.code),\n      'redeemed',c.redeemed))\n    from cards c where exists(select 1 from stamps s where s.code=c.code)),'[]'::json);\nend $$;\n\n-- ---------- OPERATOR ----------\ncreate or replace function public.op_login(p_pin text) returns boolean\nlanguage sql stable security definer set search_path=public as $$ select public._is_op(p_pin) $$;\n\ncreate or replace function public.op_list(p_pin text) returns json\nlanguage plpgsql stable security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return null; end if;\n  return coalesce((select json_agg(json_build_object('code',c.code,'name',c.name,'kelas',c.kelas,\n      'stamps',coalesce((select json_object_agg(s.slot,s.at) from stamps s where s.code=c.code),'{}'::json),\n      'n',(select count(*) from stamps s where s.code=c.code),\n      'redeemed',c.redeemed) order by c.code) from cards c),'[]'::json);\nend $$;\n\ncreate or replace function public.op_save(p_pin text,p_code text,p_name text,p_kelas text) returns json\nlanguage plpgsql security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  update cards set name=nullif(trim(p_name),''),\n                   kelas=case when nullif(trim(p_name),'') is null then null else coalesce(p_kelas,'') end\n   where code=p_code;\n  if not found then return json_build_object('e','Kartu tidak ditemukan'); end if;\n  return json_build_object('ok',true);\nend $$;\n\ncreate or replace function public.op_stamp(p_pin text,p_code text,p_slot int,p_on boolean) returns json\nlanguage plpgsql security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  if not exists(select 1 from cards where code=p_code) then return json_build_object('e','Kartu tidak ditemukan'); end if;\n  if p_on then\n    insert into stamps(code,slot) values(p_code,p_slot) on conflict do nothing;\n  else\n    delete from stamps where code=p_code and slot=p_slot;\n    if _n(p_code)<8 then update cards set redeemed=null where code=p_code; end if;\n  end if;\n  return json_build_object('ok',true);\nend $$;\n\ncreate or replace function public.op_redeem(p_pin text,p_code text,p_on boolean) returns json\nlanguage plpgsql security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  if not exists(select 1 from cards where code=p_code) then return json_build_object('e','Kartu tidak ditemukan'); end if;\n  if p_on then\n    if _n(p_code)<8 then return json_build_object('e','Stempel belum lengkap'); end if;\n    update cards set redeemed=now() where code=p_code;\n  else\n    update cards set redeemed=null where code=p_code;\n  end if;\n  return json_build_object('ok',true);\nend $$;\n\ncreate or replace function public.op_reset(p_pin text,p_code text) returns json\nlanguage plpgsql security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  delete from stamps where code=p_code;\n  update cards set name=null,kelas=null,redeemed=null where code=p_code;\n  if not found then return json_build_object('e','Kartu tidak ditemukan'); end if;\n  return json_build_object('ok',true);\nend $$;\n\ncreate or replace function public.op_del(p_pin text,p_code text) returns json\nlanguage plpgsql security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  delete from cards where code=p_code;\n  return json_build_object('ok',true);\nend $$;\n\ncreate or replace function public.op_add(p_pin text,p_code text,p_count int) returns json\nlanguage plpgsql security definer set search_path=public as $$\ndeclare made text[]:='{}'; x text; g int:=0; abc text:='ABCDEFGHJKMNPQRSTUVWXYZ23456789';\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  if coalesce(p_code,'')<>'' then\n    x:=regexp_replace(upper(p_code),'[^A-Z0-9]','','g');\n    if x='' then return json_build_object('e','Kode tidak valid'); end if;\n    if exists(select 1 from cards where code=x) then return json_build_object('e','Kode sudah ada'); end if;\n    insert into cards(code) values(x); made:=array[x];\n  else\n    while coalesce(array_length(made,1),0)<least(greatest(coalesce(p_count,1),1),500) and g<5000 loop\n      g:=g+1;\n      x:=(select string_agg(substr(abc,1+floor(random()*31)::int,1),'') from generate_series(1,5));\n      if not exists(select 1 from cards where code=x) then insert into cards(code) values(x); made:=made||x; end if;\n    end loop;\n  end if;\n  return json_build_object('ok',true,'made',to_json(made));\nend $$;\n\ncreate or replace function public.op_wipe(p_pin text) returns json\nlanguage plpgsql security definer set search_path=public as $$\nbegin\n  if not _is_op(p_pin) then return json_build_object('e','Bukan operator'); end if;\n  delete from stamps where true;\n  update cards set redeemed=null where true;\n  return json_build_object('ok',true);\nend $$;\n\n-- ---------- IZIN ----------\ngrant execute on function\n  public.get_card(text), public.claim_card(text,text,text),\n  public.station_slot(text), public.do_stamp(text,text), public.undo_stamp(text,text), public.do_redeem(text,text),\n  public.list_cards(text), public.get_stats(text), public.get_board(text),\n  public.op_login(text), public.op_list(text), public.op_save(text,text,text,text),\n  public.op_stamp(text,text,int,boolean), public.op_redeem(text,text,boolean),\n  public.op_reset(text,text), public.op_del(text,text), public.op_add(text,text,int), public.op_wipe(text)\nto anon, authenticated;\n\nnotify pgrst, 'reload schema';\n";
+function setupView(){
+  const ref=(CFG.url.match(/\/\/([^.]+)\./)||[])[1]||'';
+  $('#tabs').innerHTML='';
+  $('#m').innerHTML='<div class="head"><div><h1>Setup database</h1><div class="lbl">Sekali saja · Supabase</div></div></div><p class="mut">Database belum punya tabel &amp; fungsi yang dibutuhkan. 1) Salin SQL, 2) tempel di Supabase SQL Editor lalu Run, 3) muat ulang halaman ini.</p><button class="btn" id="sc1">1 · Salin SQL</button><a href="https://supabase.com/dashboard/project/'+esc(ref)+'/sql/new" target="_blank" rel="noopener" style="text-decoration:none"><button class="btn g" type="button">2 · Buka SQL Editor ↗</button></a><button class="btn g" id="sc3">3 · Sudah di-Run, muat ulang</button><button class="btn g" id="sc4" style="margin-top:14px">Lanjut mode demo</button><p id="scm" class="mut"></p><textarea id="sq" readonly style="width:100%;height:220px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:14px;padding:12px;font:12px/1.4 ui-monospace,Menlo,monospace"></textarea>';
+  $('#sq').value=SETUP_SQL;
+  $('#sc1').onclick=async()=>{try{await navigator.clipboard.writeText(SETUP_SQL);$('#scm').textContent='SQL tersalin ✓'}catch(e){$('#sq').select();$('#sq').setSelectionRange(0,SETUP_SQL.length);try{document.execCommand('copy');$('#scm').textContent='SQL tersalin ✓'}catch(e2){$('#scm').textContent='Tekan lama pada kotak SQL, lalu pilih Salin.'}}};
+  $('#sc3').onclick=()=>location.reload();
+  $('#sc4').onclick=()=>{db=demoDB();CFG.mode='demo';$('#bn').style.display='block';$('#bn').textContent='Mode demo: data hanya di browser ini.';operatorView()};
+}
+
+/* ===== START ===== */
+(async()=>{
+  if(CFG.url){
+    await new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=r;s.onerror=r;document.head.append(s)});
+    const bn=t=>{$('#bn').style.display='block';$('#bn').textContent=t};
+    if(window.supabase){
+      db=sbDB();const q=new URLSearchParams(location.search).get('m');CFG.mode=q==='panitia'||q==='operator'?q:'peserta';
+      try{await db.slot('')}catch(e){
+        const msg=String((e&&(e.message||e.code))||e);
+        if(/PGRST202|function|schema cache|404/i.test(msg+' '+(e&&e.code))){setupView();return}
+        else if(/JWT|apikey|Invalid API key|401/i.test(msg)){db=demoDB();CFG.mode='demo';bn('Key Supabase tidak valid. Cek CFG.url dan CFG.key (pakai anon public key). Sementara memakai mode demo.')}
+        else bn('Belum bisa terhubung ke server: '+msg.slice(0,140)+' · Cek internet, URL dan key Supabase.');
+      }
+    }else{db=demoDB();CFG.mode='demo';bn('Pustaka Supabase gagal dimuat (cek internet). Sementara memakai mode demo: data hanya tersimpan di browser ini.')}
+  }else{db=demoDB();$('#bn').style.display='block';$('#bn').textContent='Mode demo: data hanya tersimpan di browser ini. PIN pos sesuai daftar panitia. Kode kartu ada di Operator › Kartu.'}
+  operatorView();
+})();
+</script></body></html>
