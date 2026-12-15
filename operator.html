@@ -49,7 +49,7 @@ body.ctr .scene{margin:0 auto 18px}
 </style></head><body>
 <div class="wrap"><div id="bn"></div><div id="tabs"></div><main id="m"></main></div>
 <script>
-const CFG={url:'https://iewufqjbertwzftekzwx.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlld3VmcWpiZXJ0d3pmdGVrend4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0MTM5OTcsImV4cCI6MjEwODk4OTk5N30.RYbM5pm1D-NY93sezEneN_dpQmSkLh3KCfmuE0Dx9iA',mode:'demo'}; // isi url & key Supabase di sini (lihat setup.sql)
+const CFG={url:'https://srjjeramlwtoiuqfjwzj.supabase.co',key:'sb_publishable_6c59eRtxQxEL1XneQ_6tFQ_043F4uc1',mode:'demo'}; // isi url & key Supabase di sini (lihat setup.sql)
 const POS=[[260,420],[480,425],[709,425],[928,425],[256,617],[481,617],[709,617],[927,617]];
 const $=s=>document.querySelector(s);
 const dt=e=>String((e&&(e.message||e.details||e.code))||e).slice(0,140);
@@ -89,7 +89,7 @@ function demoDB(){
   };
 }
 function sbDB(){
-  const sb=supabase.createClient(CFG.url,CFG.key);
+  const sb=supabase.createClient(CFG.url,CFG.key,{global:{fetch:(u,o)=>{o=o||{};if(o.headers&&typeof o.headers.forEach==='function'){const h={};o.headers.forEach((v,k)=>{h[k]=v});o={...o,headers:h}}return fetch(u,o)}}});
   const r=async(f,a)=>{const{data,error}=await sb.rpc(f,a);if(error)throw error;return data};
   return{
     claim:(c,n,k)=>r('claim_card',{p_code:c,p_name:n,p_kelas:k}),cards:p=>r('list_cards',{p_pin:p}),
@@ -198,7 +198,7 @@ function setupView(){
 /* ===== START ===== */
 (async()=>{
   if(CFG.url){
-    await new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=r;s.onerror=r;document.head.append(s)});
+    await new Promise(r=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js';s.onload=r;s.onerror=r;document.head.append(s)});
     const bn=t=>{$('#bn').style.display='block';$('#bn').textContent=t};
     if(window.supabase){
       db=sbDB();const q=new URLSearchParams(location.search).get('m');CFG.mode=q==='panitia'||q==='operator'?q:'peserta';
@@ -206,7 +206,7 @@ function setupView(){
         const msg=String((e&&(e.message||e.code))||e);
         if(/PGRST202|function|schema cache|404/i.test(msg+' '+(e&&e.code))){setupView();return}
         else if(/JWT|apikey|Invalid API key|401/i.test(msg)){db=demoDB();CFG.mode='demo';bn('Key Supabase tidak valid. Cek CFG.url dan CFG.key (pakai anon public key). Sementara memakai mode demo.')}
-        else bn('Belum bisa terhubung ke server: '+msg.slice(0,140)+' · Cek internet, URL dan key Supabase.');
+        else bn('Belum bisa terhubung ke server: '+msg.slice(0,140)+' · Server: '+CFG.url.replace('https://','')+' · Cek internet, URL dan key Supabase.');
       }
     }else{db=demoDB();CFG.mode='demo';bn('Pustaka Supabase gagal dimuat (cek internet). Sementara memakai mode demo: data hanya tersimpan di browser ini.')}
   }else{db=demoDB();$('#bn').style.display='block';$('#bn').textContent='Mode demo: data hanya tersimpan di browser ini. PIN pos sesuai daftar panitia. Kode kartu ada di Operator › Kartu.'}
